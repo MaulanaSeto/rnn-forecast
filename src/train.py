@@ -71,9 +71,10 @@ def train_epoch(
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
             optimizer.step()
 
-        total_loss += loss.item()
+        loss_val = loss.item()
+        total_loss += loss_val
         n_batches += 1
-        progress.set_postfix(loss=f"{loss.item():.6f}")
+        progress.set_postfix(loss=f"{loss_val:.6f}")
 
     avg_loss = total_loss / max(n_batches, 1)
     if is_distributed:
@@ -109,11 +110,11 @@ def evaluate(
 
             with torch.amp.autocast("cuda", enabled=(device.type == "cuda")):
                 preds = model(static_x, past_x, future_x).squeeze(-1)
-            preds_list.append(preds.cpu())
-            targets_list.append(targets.cpu())
+            preds_list.append(preds)
+            targets_list.append(targets)
 
-    all_preds = torch.cat(preds_list, dim=0)
-    all_targets = torch.cat(targets_list, dim=0)
+    all_preds = torch.cat(preds_list, dim=0).cpu()
+    all_targets = torch.cat(targets_list, dim=0).cpu()
 
     mse = torch.mean((all_preds - all_targets) ** 2).item()
     correct_dir = (
