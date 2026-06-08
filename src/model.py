@@ -200,7 +200,9 @@ class LSTMAttention(nn.Module):
 
         # 6. Dense layer
         combined = torch.cat([context, query.squeeze(1)], dim=-1)  # (B, d_model * 2)
-        out = self.output_fc(combined)  # (B, 1) (since horizon is 1, returns (B, horizon))
+        out = self.output_fc(
+            combined
+        )  # (B, 1) (since horizon is 1, returns (B, horizon))
 
         return out
 
