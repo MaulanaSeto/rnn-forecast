@@ -184,6 +184,7 @@ def train_model(
             output_device=local_rank,
             gradient_as_bucket_view=True,
             bucket_cap_mb=15,
+            find_unused_parameters=True,
         )
 
     # Compile model for faster training on PyTorch 2.x
